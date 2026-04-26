@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TenderAI | Instant Tender Document Analysis</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+            min-height: 100vh;
+            color: #f1f5f9;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .tagline {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 24px;
+            color: #1e293b;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.3);
+        }
+        
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f8fafc;
+        }
+        
+        .upload-area:hover {
+            border-color: #2e7d32;
+            background: #f0fdf4;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .btn-primary {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 16px;
+        }
+        
+        .btn-primary:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+        
+        .result {
+            background: #f1f5f9;
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 24px;
+            display: none;
+        }
+        
+        .result h3 {
+            color: #1e3a5f;
+            margin-bottom: 16px;
+        }
+        
+        .deadline {
+            background: #fef3c7;
+            padding: 12px;
+            border-radius: 12px;
+            margin: 12px 0;
+            color: #92400e;
+        }
+        
+        .checklist {
+            list-style: none;
+            margin: 16px 0;
+        }
+        
+        .checklist li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .checklist li::before {
+            content: "📋";
+        }
+        
+        .risk-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .risk-low { background: #d1fae5; color: #065f46; }
+        .risk-medium { background: #fef3c7; color: #92400e; }
+        .risk-high { background: #fee2e2; color: #991b1b; }
+        
+        .status {
+            padding: 12px;
+            border-radius: 12px;
+            margin: 16px 0;
+            display: none;
+        }
+        
+        .status-processing {
+            background: #fef3c7;
+            color: #92400e;
+            display: block;
+        }
+        
+        .status-success {
+            background: #d1fae5;
+            color: #065f46;
+            display: block;
+        }
+        
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+            display: block;
+        }
+        
+        .pricing {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2e7d32;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 24px;
+            color: #64748b;
+            font-size: 0.7rem;
+        }
+        
+        @media (max-width: 600px) {
+            .container { padding: 20px 16px; }
+            .card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">📑 TenderAI</div>
+            <div class="tagline">Upload any tender document. AI reads it. Get instant insights.</div>
+        </div>
+        
+        <div class="card">
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                📎 Tap to upload tender document<br>
+                <small style="color:#64748b;">PDF, DOCX, or image (max 20MB)</small>
+            </div>
+            <input type="file" id="fileInput" class="file-input" accept=".pdf,.docx,.doc,.jpg,.jpeg,.png" onchange="analyzeDocument(this)">
+            <div id="status"></div>
+            <div id="result" class="result"></div>
+            
+            <div class="pricing">
+                <div>
+                    <span style="font-size:0.7rem;">One-time analysis</span>
+                    <div class="price">R299</div>
+                </div>
+                <div>
+                    <span style="font-size:0.7rem;">Monthly unlimited</span>
+                    <div class="price">R999<span style="font-size:0.8rem;">/month</span></div>
+                </div>
+                <div>
+                    <button class="btn-primary" onclick="subscribe()" style="width:auto; margin-top:0;">Subscribe →</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>AI analyzes tenders in 30 seconds. No manual reading required.</p>
+            <p>© 2026 TenderAI | South African tender specialists</p>
+        </div>
+    </div>
+
+    <script>
+        // This is a DEMO - Replace with actual AI API call
+        // For production, integrate with Gemini API or similar
+        
+        async function analyzeDocument(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            const statusDiv = document.getElementById('status');
+            const resultDiv = document.getElementById('result');
+            
+            statusDiv.innerHTML = '<div class="status status-processing">🤖 AI is analyzing your tender document. Please wait...</div>';
+            resultDiv.style.display = 'none';
+            
+            // Simulate AI processing (2 seconds)
+            // In production, replace with actual API call to Gemini or OpenAI
+            setTimeout(() => {
+                // This is DEMO data. In production, AI would extract from the actual file
+                const demoResult = getDemoResult(file.name);
+                
+                statusDiv.innerHTML = '<div class="status status-success">✅ Analysis complete!</div>';
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = demoResult;
+                
+                // Scroll to result
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 2000);
+        }
+        
+        function getDemoResult(filename) {
+            // DEMO - Replace with actual AI extraction
+            return `
+                <h3>📊 Analysis: ${filename.substring(0, 30)}...</h3>
+                
+                <div class="deadline">
+                    ⏰ <strong>Submission Deadline:</strong> 15 May 2026 at 11:00 AM
+                </div>
+                
+                <h4>📋 Required Documents Checklist</h4>
+                <ul class="checklist">
+                    <li>Tax Clearance Certificate (valid)</li>
+                    <li>CIDB Registration Certificate</li>
+                    <li>B-BBEE Certificate (Level 1-4 preferred)</li>
+                    <li>CSD Registration Summary Report</li>
+                    <li>Letter of Good Standing (COIDA)</li>
+                    <li>Three years of audited financial statements</li>
+                </ul>
+                
+                <h4>⚠️ Risk Assessment</h4>
+                <div style="margin: 12px 0;">
+                    <span class="risk-badge risk-medium">Medium Risk</span>
+                    <p style="margin-top: 8px; font-size:0.9rem;">• B-BBEE Level 1-4 required (you currently hold Level 5)<br>
+                    • Short turnaround (14 days) – factor into pricing</p>
+                </div>
+                
+                <h4>💰 Estimated Value</h4>
+                <p style="font-size:1.2rem; font-weight:700; color:#2e7d32;">R1.2M - R1.8M</p>
+                
+                <h4>🎯 Recommendation</h4>
+                <p>This tender is a good fit for your capabilities. Focus on pricing and B-BBEE partnership strategy.</p>
+                
+                <hr style="margin: 16px 0;">
+                <p style="font-size:0.8rem; color:#64748b;">AI analysis completed in 28 seconds. Save time vs reading 58 pages manually.</p>
+            `;
+        }
+        
+        function subscribe() {
+            // In production: redirect to payment
+            alert('Proceed to payment for monthly subscription. R999/month for unlimited tender analyses.');
+        }
+    </script>
+</body>
+</html>
